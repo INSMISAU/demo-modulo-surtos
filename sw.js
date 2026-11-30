@@ -2,7 +2,7 @@
 
 const RELEASE = 'v25-validacao-equipa-20261130';
 
-const CONTENT_ID = /* OFFLINE_ID_START */ "44852b41ff39ca10" /* OFFLINE_ID_END */;
+const CONTENT_ID = /* OFFLINE_ID_START */ "c339e23be9edbd35" /* OFFLINE_ID_END */;
 
 const SCOPE = new URL('./', self.location.href);
 
@@ -20,13 +20,13 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "curso-acesso.js",
-    "bytes": 25956,
-    "sha256": "e05a071238a2791619546b70a6a4c1836884586607508b0aa30e31fb76d5cf18"
+    "bytes": 25695,
+    "sha256": "c89ed821e74f690a10829f4ffa3ee80f190124f7d46f405f2182a1ccc07ecc32"
   },
   {
     "path": "curso.js",
-    "bytes": 9769,
-    "sha256": "ed236aa5fa46e0cbf5d2127a748c30eb6b28b060bc84b146c87b7b905371b775"
+    "bytes": 9704,
+    "sha256": "09013625990f9022c76d7aa8b8f37b05e3418b948d6d0962e4dd3608db6abb5a"
   },
   {
     "path": "curva-epidemiologica.svg",
@@ -45,18 +45,18 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "formacao-leitura.js",
-    "bytes": 5154,
-    "sha256": "c930cdf4f377a634b7c5a383cf33bb3d2b7cb61289df078fb2081f08861c41b3"
+    "bytes": 5093,
+    "sha256": "25017e94a05aad6b82e82b9d8e6820cddce08cb296721decdebdefc27f6064a6"
   },
   {
     "path": "formacao.css",
-    "bytes": 43304,
-    "sha256": "47520f6946fe8dc0a0366259418421fb7647e02fd9cae42da55a769c100f51c1"
+    "bytes": 42813,
+    "sha256": "b10a77118f2c62970806367a8dce1fb17477371852215513ca44ae05e154c289"
   },
   {
     "path": "formacao.js",
-    "bytes": 38261,
-    "sha256": "52594eae1b87c7c7cb85d9936c4a433b17aa150ea44f2a71d3c1c99f83dd65b8"
+    "bytes": 37956,
+    "sha256": "d29caaf9ebda520446e55c054dc63fe237465f1a6905bdeb1d917eaf7e104eb6"
   },
   {
     "path": "i192.png",
@@ -110,8 +110,8 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "index.html",
-    "bytes": 2095,
-    "sha256": "e1f24c10fd043e4164837c5a5bb3c253c544e516019e00cabb26716f4283284c"
+    "bytes": 2093,
+    "sha256": "509a71a3427573111d7e11aa051a7be3151bd3cb181c870923953cb6b156030b"
   },
   {
     "path": "ins-fluxo-trabalho-campo.png",
@@ -140,18 +140,18 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "modulo1.html",
-    "bytes": 1494,
-    "sha256": "cca18580777f00f1d2b225a2735ad68a118aa076eb61a3c59ccdbbffa155179c"
+    "bytes": 1492,
+    "sha256": "a41154ef7a8d8b2d7afb0c5d74320fead78c051a144bf22b8ef917357c1fd1df"
   },
   {
     "path": "modulo2.html",
-    "bytes": 1494,
-    "sha256": "a648c69d90de6bfb70a9252e9f28906b70de15dabaf64f96f052a256ba4272c3"
+    "bytes": 1492,
+    "sha256": "d180d8ef67045b98a479248594495a5cb6025b31ff23b2316098d401596df9f0"
   },
   {
     "path": "modulo3.html",
-    "bytes": 1494,
-    "sha256": "55cb94b74bbb134fe19f8860346a1af225f774e83f0595f06b79a3b12cd193d2"
+    "bytes": 1492,
+    "sha256": "c426af96f61a64545a532af34ea9555d9c92d0d221407c4dc9a59cf06e92b81e"
   },
   {
     "path": "modulo4.html",
@@ -180,13 +180,13 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "percurso.html",
-    "bytes": 1747,
-    "sha256": "43b1227759a3d5b3f669838c03f79833c0cefa848abec1628897ea062949c507"
+    "bytes": 1745,
+    "sha256": "ae4553cb8c34d24fe0f60bd8acec1025f771d38db8fd4e89018b3360e55cab7c"
   },
   {
     "path": "validation-access.js",
-    "bytes": 7584,
-    "sha256": "0f69d4b1120fc5198d0cf701f3cd480037249e1b63d314fbba2e24ba2325df6d"
+    "bytes": 7539,
+    "sha256": "c88bc4b46f40cd54ce1720860793443f03243eba52d175ae092df0a324cc9dc3"
   },
   {
     "path": "ajuda.html",
@@ -448,6 +448,3 @@ self.addEventListener('fetch', event => {
   if (file) event.respondWith(resource(request, file));
 
 });
-
-
-
