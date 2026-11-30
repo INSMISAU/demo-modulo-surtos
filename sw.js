@@ -1,8 +1,8 @@
 /* Each release is downloaded and verified before it can replace the previous one. */
 
-const RELEASE = 'v25-validacao-equipa-20261130';
+const RELEASE = 'v26-creditos-ologa-20261130';
 
-const CONTENT_ID = /* OFFLINE_ID_START */ "c339e23be9edbd35" /* OFFLINE_ID_END */;
+const CONTENT_ID = /* OFFLINE_ID_START */ "129c59a750314fb3" /* OFFLINE_ID_END */;
 
 const SCOPE = new URL('./', self.location.href);
 
@@ -110,8 +110,8 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "index.html",
-    "bytes": 2093,
-    "sha256": "509a71a3427573111d7e11aa051a7be3151bd3cb181c870923953cb6b156030b"
+    "bytes": 2263,
+    "sha256": "5268e98ccaaa6e6a0e19c12e9f055f089e7ec44ca0f7ef9a76f34f5d1cff8fb6"
   },
   {
     "path": "ins-fluxo-trabalho-campo.png",
@@ -140,18 +140,18 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "modulo1.html",
-    "bytes": 1492,
-    "sha256": "a41154ef7a8d8b2d7afb0c5d74320fead78c051a144bf22b8ef917357c1fd1df"
+    "bytes": 1662,
+    "sha256": "98af29f4405fca92e3136ca0942a8ac75da1b97eae38db0b1e0d9e6157142d09"
   },
   {
     "path": "modulo2.html",
-    "bytes": 1492,
-    "sha256": "d180d8ef67045b98a479248594495a5cb6025b31ff23b2316098d401596df9f0"
+    "bytes": 1662,
+    "sha256": "5f4223ae5316640153bdd846d2d1a7baeceb85d89b3aa6f3d3b4b017fcfb3ad0"
   },
   {
     "path": "modulo3.html",
-    "bytes": 1492,
-    "sha256": "c426af96f61a64545a532af34ea9555d9c92d0d221407c4dc9a59cf06e92b81e"
+    "bytes": 1662,
+    "sha256": "fc19693e09520baae90be5f3ea90bbc38aea53bff580b5ebd5fa07844416529e"
   },
   {
     "path": "modulo4.html",
@@ -180,8 +180,8 @@ const CORE = /* OFFLINE_FILES_START */ [
   },
   {
     "path": "percurso.html",
-    "bytes": 1745,
-    "sha256": "ae4553cb8c34d24fe0f60bd8acec1025f771d38db8fd4e89018b3360e55cab7c"
+    "bytes": 2005,
+    "sha256": "2224903f38aba513740c8938dd5a3034321ac3768759a6b240f62edbf5ef1232"
   },
   {
     "path": "validation-access.js",
