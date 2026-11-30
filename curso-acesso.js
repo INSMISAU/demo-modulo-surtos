@@ -90,14 +90,18 @@ function apply(s,notify){
  }finally{applying=false;}
 }
 function setStatus(text){status=text;var el=document.getElementById('curso-cloud-status');if(el)el.textContent=text;}
-function keyIsCurrent(){return get(prefix+':cloud-key')===activeKey;}
+var accountToken='';
+function accountSession(){try{var t=JSON.parse(localStorage.getItem('ins-platform-validation-session-v1')||'null');if(t&&t.expires>Date.now())return t.session;var a=JSON.parse(sessionStorage.getItem('ins-ficha-participante-v1')||'null');return a&&a.expires>Date.now()&&/^a0ce5510ade0/.test(a.token)?a.token:'';}catch(_){return '';}}
+function keyIsCurrent(){return activeKey==='@academy'?!!accountToken&&accountSession()===accountToken:get(prefix+':cloud-key')===activeKey;}
+async function academyProgress(action,key){var token=accountSession();if(!token)return null;var r=await fetch('https://ins-academia-digital.perciliamuianga.chatgpt.site/api/course-progress'+(action?'':'?identity=1'),{method:action?'POST':'GET',headers:{Authorization:'Bearer '+token,'X-Academy-Team':token,'Content-Type':'application/json'},body:action?JSON.stringify({action:action,key:key||''}):undefined,signal:AbortSignal.timeout(25000)});var d=await r.json();if(!r.ok)throw new Error(d.error||'Não foi possível conferir a conta.');return d;}
+
 async function request(action,key,data){
   // An offline visit uses the local copy immediately; the existing queue and
   // online event handle synchronisation when the connection returns.
   if(root.navigator&&root.navigator.onLine===false)throw new Error('Sem ligação à internet.');
  var abort=new AbortController(),timeout=setTimeout(function(){abort.abort();},12000);
  try{
-  var res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-curso-chave':key},body:JSON.stringify(Object.assign({action:action},data||{})),signal:abort.signal,cache:'no-store'});
+  var res=await fetch(endpoint,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},key==='@academy'?{Authorization:'Bearer '+accountToken}:{'x-curso-chave':key}),body:JSON.stringify(Object.assign({action:action},data||{})),signal:abort.signal,cache:'no-store'});
   var body=await res.json();if(!res.ok&&res.status!==409){var err=new Error(body.error||'Não foi possível sincronizar.');err.status=res.status;throw err;}
   return body;
  }finally{clearTimeout(timeout);}
@@ -143,6 +147,7 @@ async function synchronise(options){
    var pending=!same(snapshot(),meta.base);onlineReady=!pending;
    setStatus(pending?'Alterações guardadas neste aparelho; envio automático pendente. Use «Sincronizar agora» antes de mudar de aparelho.':'Percurso guardado. Pode continuar noutro dispositivo com a sua chave pessoal.');
    if(pending)scheduleSync(SYNC_INTERVAL);
+   if(!pending&&accountSession())academyProgress('sync',activeKey==='@academy'?'':activeKey).catch(function(){});
    return !pending;
   }catch(e){
    onlineReady=false;
@@ -164,6 +169,7 @@ function newKey(){var b=new Uint8Array(32);root.crypto.getRandomValues(b);return
 async function activate(){
  var button=document.getElementById('curso-access-create');button.disabled=true;
  try{
+  var linked=await academyProgress();if(linked&&linked.linked){setStatus('Esta conta já tem um percurso. Reabra o curso com ligação à internet para recuperar o progresso existente.');return;}
   backup();var key=get(prefix+':pending-cloud-key')||newKey();localStorage.setItem(prefix+':pending-cloud-key',key);
   var s=snapshot(),res=await request('create',key,{state:s,protocol:2});
   var before=snapshot(),oldParticipant=before.participant;
@@ -176,7 +182,7 @@ async function activate(){
   }else{localStorage.setItem(prefix+':cloud-key',key);activeKey=key;root.dispatchEvent(new CustomEvent('curso:acesso-activado',{detail:clone(before)}));}
   remember(res);localStorage.removeItem(prefix+':pending-cloud-key');
   if(!same(snapshot(),res.state))await synchronise();else setStatus('Acesso criado e percurso guardado. Guarde agora a sua chave pessoal.');
-  refresh();showKey();
+  if(accountSession())await academyProgress('link',key);refresh();showKey();
  }catch(e){setStatus(e.message||'Não foi possível activar o acesso. O percurso local está conservado.');}
  finally{button.disabled=false;}
 }
@@ -193,14 +199,14 @@ async function login(event){
   location.href='index.html#cursos';
  }catch(e){setStatus(e.message||'Não foi possível recuperar o percurso.');}finally{button.disabled=false;}
 }
-function showKey(){var box=document.getElementById('curso-key-display'),input=document.getElementById('curso-private-key');box.hidden=false;input.value=activeKey;input.focus();input.select();}
+function showKey(){if(activeKey==='@academy')return;var box=document.getElementById('curso-key-display'),input=document.getElementById('curso-private-key');box.hidden=false;input.value=activeKey;input.focus();input.select();}
 function refresh(){
  if(!mountReady)return;
  document.getElementById('curso-access-create').hidden=!!activeKey;
- document.getElementById('curso-access-show').hidden=!activeKey;
+ document.getElementById('curso-access-show').hidden=!activeKey||activeKey==='@academy';
  document.getElementById('curso-cloud-sync').hidden=!activeKey;
  document.getElementById('curso-access-logout').hidden=!activeKey;
- document.getElementById('curso-access-description').textContent=activeKey?'O seu acesso está activo. Use a mesma chave pessoal nos seus outros dispositivos.':'Active o seu acesso para guardar a leitura e os testes e continuar no telemóvel ou no computador.';
+ document.getElementById('curso-access-description').textContent=activeKey==='@academy'?'O curso está ligado à sua conta da Academia. O seu percurso é recuperado automaticamente ao entrar com essa conta.':activeKey?'O seu acesso está activo. Use a mesma chave pessoal nos seus outros dispositivos.':'Active o seu acesso para guardar a leitura e os testes e continuar no telemóvel ou no computador.';
  var list=document.getElementById('curso-pretest-history');list.replaceChildren();
  read(prefix+':pretest-history',[]).slice().reverse().forEach(function(a){var li=document.createElement('li');li.textContent=new Date(a.at).toLocaleString('pt-PT')+' · '+a.percent+'%';list.appendChild(li);});
  document.getElementById('curso-pretest-history-area').hidden=true;
@@ -209,6 +215,7 @@ function refresh(){
  setStatus(status||'O percurso está guardado neste aparelho.');
 }
 async function logout(){
+ if(activeKey==='@academy'){if(!await synchronise())return;try{var tester=JSON.parse(localStorage.getItem('ins-platform-validation-session-v1')||'null'),path=tester&&tester.session===accountToken?'/api/testers/session':'/api/account';await fetch('https://ins-academia-digital.perciliamuianga.chatgpt.site'+path,{method:'POST',headers:{Authorization:'Bearer '+accountToken,'X-Academy-Team':accountToken,'Content-Type':'application/json'},body:JSON.stringify({action:'logout'}),signal:AbortSignal.timeout(20000)});localStorage.removeItem('ins-platform-validation-session-v1');sessionStorage.removeItem('ins-ficha-participante-v1');location.assign('https://insmisau.github.io/academia-digital-ins/');}catch(_){setStatus('Não foi possível terminar a sessão. Tente novamente.');}return;}
  if(!await synchronise())return;
  backup();[':cloud-key',':cloud-meta',':profile',':id',':pretest-history',':pretest-alternatives',':access'].forEach(function(s){localStorage.removeItem(prefix+s);});
  localStorage.removeItem(courseKey);localStorage.removeItem(preKey);sessionStorage.removeItem(prefix+':access');clearTimeout(timer);timer=null;timerDue=0;activeKey='';location.href='index.html';
@@ -235,13 +242,15 @@ API.snapshot=snapshot;API.changed=changed;API.sync=synchronise;API.canWrite=keyI
 API.pretestFinished=function(record){var history=read(prefix+':pretest-history',[]);history.push(record);localStorage.setItem(prefix+':pretest-history',JSON.stringify(unique(history,attemptKey)));changed();refresh();};
 API.ready=(async function(){
  activeKey=get(prefix+':cloud-key');meta=read(prefix+':cloud-meta',null);
+ accountToken=accountSession();
+ if(accountToken&&navigator.onLine){try{var linked=await academyProgress();if(linked&&linked.linked){var server=await request('read','@academy'),local=snapshot();backup();var target=local.participant===server.state.participant?merge(local,server.state,meta&&meta.base||server.state):server.state;apply(target,true);remember(server);activeKey='@academy';}}catch(e){setStatus(e.message||'Não foi possível recuperar a conta. O progresso local foi conservado.');}}
  if(activeKey)await synchronise();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  return true;
 })();
 root.addEventListener('online',synchronise);
 root.addEventListener('pagehide',function(){
- if(!activeKey||!meta||!keyIsCurrent())return;
+ if(!activeKey||activeKey==='@academy'||!meta||!keyIsCurrent())return;
  clearTimeout(timer);timer=null;timerDue=0;var state=snapshot();if(same(state,meta.base))return;
  var body=JSON.stringify({action:'write',revision:meta.revision,state:state});
  if(new TextEncoder().encode(body).length<60000)fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-curso-chave':activeKey},body:body,keepalive:true,cache:'no-store'}).catch(function(){});

@@ -36,7 +36,9 @@ window.addEventListener('DOMContentLoaded',async function(){
   bar.append(name,label);
   [['Academia',hub+'#'+(info.role==='publico'?'inicio':'plataformas')],['Curso Básico','https://insmisau.github.io/demo-modulo-surtos/?testadores=1'],['e-book','https://insmisau.github.io/manual-surtos/?testadores=1']].forEach(function(v){var a=document.createElement('a');a.href=v[1];a.textContent=v[0];a.style.cssText='color:#0f5b78;padding:5px';bar.append(a);});
   if(!isCMS&&info.role!=='publico'){var manage=document.createElement('a');manage.textContent='Gerir conteúdos';manage.href=/demo-modulo-surtos/.test(location.pathname)?hub+'#curso-basico-editor':'https://insmisau.github.io/manual-surtos/cms.html?testadores=1&administracao=1';bar.append(manage);}
-  bar.id='ins-platform-tester-bar';document.body.prepend(bar);
+  if(info.role!=='publico'){var platforms=document.createElement('a');platforms.href=hub+'#plataformas';platforms.textContent='Plataformas';bar.append(platforms);}var logout=document.createElement('button');logout.type='button';logout.textContent='Sair';logout.onclick=async function(){try{await central({action:'logout'});}finally{localStorage.removeItem(key);location.assign(hub);}};bar.append(logout);
+  function preserveLinks(){document.querySelectorAll('a[href]').forEach(function(a){try{var u=new URL(a.href,location.href);if(u.origin===location.origin&&/^\/(manual-surtos|demo-modulo-surtos)\//.test(u.pathname)){u.searchParams.set('testadores','1');a.href=u.href;}}catch(_){}});}preserveLinks();new MutationObserver(preserveLinks).observe(document.body,{childList:true,subtree:true});
+  bar.id='ins-platform-tester-bar';document.body.prepend(bar);var unified=document.createElement('style');unified.textContent='.academy-return,#academy-return-nav{display:none!important}body .hdr{top:0!important}';document.head.appendChild(unified);
   new MutationObserver(function(){if(!bar.isConnected)document.body.prepend(bar);}).observe(document.body,{childList:true});
  }catch(e){if(saved()){var p=document.createElement('p');p.setAttribute('role','alert');p.textContent=e.message;document.body.prepend(p);}else location.replace(hub);}
 });

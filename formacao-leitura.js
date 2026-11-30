@@ -33,7 +33,7 @@ function start(options){
   if(doc.visibilityState==='hidden'||(doc.hasFocus&&!doc.hasFocus())||!activeAt||now-activeAt>120000||delta>2500||delta<0){previous={};return;}
   var state=options.state();state.study=state.study||{};var record=state.study[options.id]||(state.study[options.id]={seen:{},sessions:{}});
   record.seen=record.seen||{};record.sessions=record.sessions||{};
-  var head=doc.querySelector('.course-head'),pane=options.viewport,pr=pane&&pane.getBoundingClientRect(),top=Math.max((head?head.getBoundingClientRect().bottom:0),pr?pr.top+pane.clientTop:0),bottom=Math.min(root.innerHeight,pr?pr.top+pane.clientTop+pane.clientHeight:root.innerHeight),visible=false,all=!!units.length;
+  var head=doc.querySelector('.course-head'),pane=options.viewport,pr=pane&&getComputedStyle(pane).overflowY!=='visible'&&pane.getBoundingClientRect(),top=Math.max((head?head.getBoundingClientRect().bottom:0),pr?pr.top+pane.clientTop:0),bottom=Math.min(root.innerHeight,pr?pr.top+pane.clientTop+pane.clientHeight:root.innerHeight),visible=false,all=!!units.length;
   units.forEach(function(u){
    var rect=u.el.getBoundingClientRect(),mask=cover(0,rect,top,bottom);
    if(mask)visible=true;
